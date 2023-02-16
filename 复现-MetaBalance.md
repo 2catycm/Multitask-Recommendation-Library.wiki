@@ -8,25 +8,28 @@
 
 MetaBalance的公式很简单, 我们以例子来说明。假设有三个二分类任务，使用Shared Bottom结构来多任务学习地实现这两个任务。不妨设第0个任务是主任务，第1个和第2个任务是辅助任务。输入为x向量，输出为y向量，a向量为中间表示。b为bottom函数，t为tower函数。
 
-$$
-a = b_{shared}(x, \theta)
+$$a = b_{shared}(x, \theta)$$
 
-y_0 = t_{0}(a, \theta_0) 
+$$y_0 = t_{0}(a, \theta_0) $$
 
-y_1 = t_{1}(a, \theta_1) 
+$$y_1 = t_{1}(a, \theta_1) $$
 
-y_2 = t_{2}(a, \theta_2) 
+$$y_2 = t_{2}(a, \theta_2) $$
 
-$$
-要训练这个神经网络，给定数据集D = {$x_i, t_i$}, $t_i$为三维向量，我们要计算Loss并反向传播。具体的Loss函数可以选择不同的，但是都是通过y和t的关系计算的。我们可以计算出$L_0, L_1, L_2$。
-这三个Loss是三个不同Tower出来的，用他们分别训练三个Tower的参数（$\theta_0, \theta_1, \theta_2$）没有问题，也没有冲突。
-问题的关键是$\theta$ 如何训练。
-反向传播到shared_bottom 层的时候，来自三个任务的Loss有三个更新梯度叠加，用来更新$\theta$， 于是此时MetaBalance开始介入。
+
+
+要训练这个神经网络，给定数据集D = { $x_i, t_i$ },  $t_i$ 为三维向量，我们要计算Loss并反向传播。具体的Loss函数可以选择不同的，但是都是通过y和t的关系计算的。我们可以计算出 $L_0, L_1, L_2$ 。
+这三个Loss是三个不同Tower出来的，用他们分别训练三个Tower的参数（ $\theta_0, \theta_1, \theta_2$ ）没有问题，也没有冲突。
+问题的关键是 $\theta$ 如何训练。
+反向传播到shared_bottom 层的时候，来自三个任务的Loss有三个更新梯度叠加，用来更新 $\theta$ ， 于是此时MetaBalance开始介入。
+
 没有介入前，
 $G = G_0+G_1+G_2$
-G是上文L对$\theta$的偏导数, 形状和$\theta$一样，得到G之后$\theta-=learning rate \cdots G$
+G是上文L对 $\theta$ 的偏导数, 形状和 $\theta$ 一样，得到G之后 $\theta-=learning rate \times G$ 
+
 介入后, 
 $G = \sum_{i=0}^{2} G_i * \frac{|G_0|}{|G_i|}$
+
 为了提高自适应能力，MetaBalance还加入超参数r，变成
 $G = \sum_{i=0}^{2} (G_i * \frac{|G_0|}{|G_i|} * r + G_i * (1-r))$
 
@@ -62,7 +65,8 @@ loss.backward的时候，share层的梯度只能求出三个Loss叠加的和，�
 
 ## 需要实现的内容
 
-修改train.py, 以支持MetaBalance的训练。
+1. 修改train.py, 以支持MetaBalance的训练。
+2. 检查一下上面训练MetaBalance的逻辑对不对，或者能不能简化（可能只需要Balancer，不需要另外两个Optimizer就可以训练了，那就简化）。
 
 train.py的大致结构如下：
 - 从命令行读取训练配置文件（yaml）的路径，解析配置文件, 得到params变量。这个变量是字典（也是对象，可以用.的语法访问其中的内容），与yaml中的内容一一对应。
