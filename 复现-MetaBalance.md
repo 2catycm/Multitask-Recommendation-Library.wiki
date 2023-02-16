@@ -60,6 +60,9 @@ loss.backward的时候，share层的梯度只能求出三个Loss叠加的和，�
 看到`multi_balancer`文件夹下的MetaBalance类，这个是MetaBalance开源代码直接搬过来的。
 1. 平衡器首先是（继承）Pytorch的优化器，所以平衡器要构造，需要给要被优化的模型参数。这里我们在`train.py`里面要把share层参数给他。
 2. 平衡器针对多个任务的loss列表优化。操作是反向传播每一个loss，然后针对每一个共享参数建立一个大小的记录，按照公式修改.grad
+3. 平衡器是完整版的MetaBalance，除了上面的公式，还加上了一个指数移动加权平均来估计梯度向量的大小。
+
+![image](https://user-images.githubusercontent.com/41530341/219317907-e409e60f-7a55-4c78-adcf-6f2d1dd6e595.png)
 
 
 
