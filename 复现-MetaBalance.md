@@ -27,13 +27,5 @@ $G = G_0+G_1+G_2$
 G是上文L对$\theta$的偏导数, 形状和$\theta$一样，得到G之后$\theta-=learning rate \cdots G$
 介入后, 
 $G = \sum_{i=0}^{2} G_i * \frac{|G_0|}{|G_i|}$
-
-
-
-
-
-## 目前已经实现的内容
-
-## 需要实现的内容
-
-
+为了提高自适应能力，MetaBalance还加入超参数r，变成
+$G = \sum_{i=0}^{2} (G_i * \frac{|G_0|}{|G_i|} * r + G_i * (1-r))$
