@@ -62,14 +62,12 @@ loss.backward的时候，share层的梯度只能求出三个Loss叠加的和，�
 2. 平衡器针对多个任务的loss列表优化。操作是反向传播每一个loss，然后针对每一个共享参数建立一个大小的记录，按照公式修改.grad
 3. 平衡器是完整版的MetaBalance，除了上面的公式，还加上了一个指数移动加权平均来估计梯度向量的大小。
 
-![image](https://user-images.githubusercontent.com/41530341/219317907-e409e60f-7a55-4c78-adcf-6f2d1dd6e595.png)
-
-
 
 ## 需要实现的内容
 
 1. 修改train.py, 以支持MetaBalance的训练。
 2. 检查一下上面训练MetaBalance的逻辑对不对，或者能不能简化（可能只需要Balancer，不需要另外两个Optimizer就可以训练了，那就简化）。
+3. 给Yaml添加relax factor这个参数，方便后面使用自动调参。
 
 train.py的大致结构如下：
 - 从命令行读取训练配置文件（yaml）的路径，解析配置文件, 得到params变量。这个变量是字典（也是对象，可以用.的语法访问其中的内容），与yaml中的内容一一对应。
